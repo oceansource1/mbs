@@ -1,12 +1,12 @@
 # MBS 前端说明
 
-这是 MBS 代客泊车管理系统的前端部分。前端负责页面展示、表单交互、路由跳转和接口调用；业务数据需要后端提供。
+这是 MBS 代客泊车管理系统的前端部分。前端主要做页面、路由、表单、菜单权限和接口调用；订单、车位、员工、用户这些业务数据需要后端提供。
 
-现在项目里已经放了 mock 数据，所以后端没接好之前也能先跑页面。后端接好后，把 mock 关掉就会请求真实接口。
+项目现在默认使用 mock 数据，所以后端还没接好时也能先看页面。等后端接口完成后，把 mock 关掉就会请求真实后端。
 
-## 一、项目怎么运行
+## 运行方式
 
-Node 版本建议使用 `20.19+` 或 `22.12+`，否则 Vite 可能会报错。
+Node 建议用 `20.19+` 或 `22.12+`。
 
 ```sh
 npm install
@@ -19,7 +19,7 @@ npm run dev
 npm run build
 ```
 
-## 二、怎么切换后端接口
+## mock 和真实接口切换
 
 复制 `.env.example` 为 `.env.local`：
 
@@ -28,161 +28,172 @@ VITE_API_BASE_URL=http://localhost:8080/api
 VITE_USE_MOCK=true
 ```
 
-前端自己开发时：
+前端自己开发时保留：
 
 ```env
 VITE_USE_MOCK=true
 ```
 
-后端接口准备好后：
+后端接口接好后改成：
 
 ```env
 VITE_USE_MOCK=false
 ```
 
-`VITE_API_BASE_URL` 填后端接口前缀，比如：
+`VITE_API_BASE_URL` 填后端接口前缀。
 
-```env
-VITE_API_BASE_URL=http://localhost:8080/api
+## 前端页面清单
+
+| 页面 | 路由 | 文件 | 角色 |
+|---|---|---|---|
+| 登录页 | `/login` | `src/views/auth/LoginView.vue` | 所有人 |
+| 管理员主页 | `/admin/home` | `src/views/dashboard/DashboardView.vue` | admin |
+| 客户主页 | `/customer/home` | `src/views/home/CustomerHomeView.vue` | customer |
+| 普通员工主页 | `/staff/home` | `src/views/home/StaffHomeView.vue` | staff |
+| 个人主页 | `/profile` | `src/views/profile/ProfileView.vue` | admin/customer/staff |
+| 订单列表 | `/orders` | `src/views/orders/OrderListView.vue` | admin/customer |
+| 创建订单 | `/orders/create` | `src/views/orders/CreateOrderView.vue` | admin/customer |
+| 订单详情 | `/orders/:id` | `src/views/orders/OrderDetailView.vue` | admin/customer/staff |
+| 调度中心 | `/dispatch` | `src/views/dispatch/DispatchView.vue` | admin/staff |
+| 停车位管理 | `/parking` | `src/views/parking/ParkingView.vue` | admin/staff |
+
+角色菜单在：
+
+```txt
+src/components/layout/MainLayout.vue
 ```
 
-## 三、前端总共有这些页面
-
-| 页面 | 路由 | 文件 |
-|---|---|---|
-| 登录页 | `/login` | `src/views/auth/LoginView.vue` |
-| 仪表盘 | `/dashboard` | `src/views/dashboard/DashboardView.vue` |
-| 订单列表 | `/orders` | `src/views/orders/OrderListView.vue` |
-| 创建订单 | `/orders/create` | `src/views/orders/CreateOrderView.vue` |
-| 订单详情 | `/orders/:id` | `src/views/orders/OrderDetailView.vue` |
-| 调度中心 | `/dispatch` | `src/views/dispatch/DispatchView.vue` |
-| 停车位管理 | `/parking` | `src/views/parking/ParkingView.vue` |
-
-页面路由在：
+路由权限在：
 
 ```txt
 src/router/index.js
 ```
 
-登录状态存在：
+登录状态在：
 
 ```txt
 src/stores/auth.js
 ```
 
-## 四、哪些地方需要后端对接
+## 后端主要看哪里
 
-后端主要看 `src/api` 目录。页面不会直接写接口地址，所有请求都集中在这里：
+接口都集中在 `src/api`，页面不会直接写接口地址。
 
 ```txt
 src/api/http.js
 src/api/auth.js
+src/api/users.js
 src/api/dashboard.js
+src/api/home.js
 src/api/orders.js
 src/api/dispatch.js
 src/api/parking.js
 ```
 
-mock 数据放在 `src/mocks`，只是前端演示用，后端不用改这里。
+`src/mocks` 只是前端临时数据，后端不用改。
 
-### 1. 通用请求配置
+如果后端返回字段和前端字段不一样，优先在 `src/api/*.js` 里转一下字段，不建议直接改页面。
 
-文件：
+## 每个部分需要后端提供什么
 
-```txt
-src/api/http.js
-```
+### 1. 登录和角色
 
-这里统一配置 axios，包括：
+页面：`src/views/auth/LoginView.vue`
 
-- 后端基础地址 `VITE_API_BASE_URL`
-- 请求超时时间
-- token 请求头
-- 接口错误信息处理
+接口：`src/api/auth.js`
 
-目前 token 会从 `localStorage` 里取，然后加到请求头：
-
-```http
-Authorization: Bearer <token>
-```
-
-如果后端不是这个格式，就改 `src/api/http.js`。
-
-### 2. 登录页需要后端
-
-页面：
-
-```txt
-src/views/auth/LoginView.vue
-```
-
-接口文件：
-
-```txt
-src/api/auth.js
-```
-
-需要后端提供：
+需要：
 
 ```http
 POST /auth/login
+POST /auth/logout
 ```
 
-前端提交：
+登录时前端提交：
 
 ```js
 {
-  username: string,
-  password: string
+  username,
+  password
 }
 ```
 
-后端返回：
+后端返回里一定要有 `role`，因为前端要根据角色跳转不同主页和显示不同菜单：
 
 ```js
 {
-  token: string,
+  token,
   userInfo: {
-    username: string,
-    role: string
+    username,
+    displayName,
+    role
   }
 }
 ```
 
-还预留了退出登录：
-
-```http
-POST /auth/logout
-```
-
-### 3. 仪表盘需要后端
-
-页面：
+目前支持的角色值：
 
 ```txt
-src/views/dashboard/DashboardView.vue
+admin
+customer
+staff
 ```
 
-接口文件：
+登录页里的 `Demo Role` 是给前端 mock 演示用的。真实后端接入时，前端会忽略这个字段，实际角色以后端返回为准。
 
-```txt
-src/api/dashboard.js
-```
+### 2. 个人主页
 
-需要后端提供：
+页面：`src/views/profile/ProfileView.vue`
+
+接口：`src/api/users.js`
+
+需要：
 
 ```http
-GET /dashboard/summary
+GET /users/me
+PUT /users/me
 ```
 
-这个接口需要给仪表盘提供这些数据：
+个人主页需要显示：
 
-- 顶部统计卡片，比如今日订单、当前车辆、可用车位、平均等待时间
+- 用户名
+- 显示名称
+- 角色
+- 手机号
+- 邮箱
+- 部门或身份说明
+- 当前状态
+
+修改个人信息时前端主要提交：
+
+```js
+{
+  displayName,
+  phone,
+  email
+}
+```
+
+### 3. 管理员主页
+
+页面：`src/views/dashboard/DashboardView.vue`
+
+接口：`src/api/dashboard.js`
+
+需要：
+
+```http
+GET /admin/dashboard
+```
+
+管理员主页需要这些数据：
+
+- 顶部统计卡片：今日订单、当前车辆、可用车位、平均等待时间
 - 订单状态统计
 - 员工状态统计
 - 最近订单列表
 
-前端期望大概结构：
+返回结构大概是：
 
 ```js
 {
@@ -193,36 +204,84 @@ GET /dashboard/summary
 }
 ```
 
-### 4. 订单列表需要后端
+### 4. 客户主页
 
-页面：
+页面：`src/views/home/CustomerHomeView.vue`
 
-```txt
-src/views/orders/OrderListView.vue
+接口：`src/api/home.js`
+
+需要：
+
+```http
+GET /customer/dashboard
 ```
 
-接口文件：
+客户主页需要这些数据：
 
-```txt
-src/api/orders.js
+- 客户自己的订单统计
+- 当前进行中的订单
+- 最近订单列表
+
+返回结构大概是：
+
+```js
+{
+  summary: [],
+  activeOrder: {},
+  recentOrders: []
+}
 ```
 
-需要后端提供：
+### 5. 普通员工主页
+
+页面：`src/views/home/StaffHomeView.vue`
+
+接口：`src/api/home.js`
+
+需要：
+
+```http
+GET /staff/dashboard
+```
+
+员工主页需要这些数据：
+
+- 当前班次信息
+- 员工自己的任务统计
+- 员工自己的任务列表
+
+返回结构大概是：
+
+```js
+{
+  shift: {},
+  summary: [],
+  tasks: []
+}
+```
+
+### 6. 订单列表
+
+页面：`src/views/orders/OrderListView.vue`
+
+接口：`src/api/orders.js`
+
+需要：
 
 ```http
 GET /orders
 ```
 
-前端会传这些查询条件：
+前端查询参数：
 
 ```js
 {
-  keyword: string,
-  status: string,
-  startDate: string,
-  endDate: string,
-  page: number,
-  pageSize: number
+  keyword,
+  status,
+  startDate,
+  endDate,
+  page,
+  pageSize
 }
 ```
 
@@ -235,7 +294,7 @@ GET /orders
 }
 ```
 
-订单列表里需要用到这些字段：
+列表里会用到：
 
 ```js
 {
@@ -251,27 +310,19 @@ GET /orders
 }
 ```
 
-### 5. 创建订单需要后端
+### 7. 创建订单
 
-页面：
+页面：`src/views/orders/CreateOrderView.vue`
 
-```txt
-src/views/orders/CreateOrderView.vue
-```
+接口：`src/api/orders.js`
 
-接口文件：
-
-```txt
-src/api/orders.js
-```
-
-需要后端提供：
+需要：
 
 ```http
 POST /orders
 ```
 
-前端会提交：
+前端提交：
 
 ```js
 {
@@ -287,7 +338,7 @@ POST /orders
 }
 ```
 
-后端创建成功后至少返回：
+创建成功后至少返回：
 
 ```js
 {
@@ -296,23 +347,15 @@ POST /orders
 }
 ```
 
-前端会根据返回的 `id` 跳转到订单详情页。
+前端会用 `id` 跳到订单详情。
 
-### 6. 订单详情需要后端
+### 8. 订单详情
 
-页面：
+页面：`src/views/orders/OrderDetailView.vue`
 
-```txt
-src/views/orders/OrderDetailView.vue
-```
+接口：`src/api/orders.js`
 
-接口文件：
-
-```txt
-src/api/orders.js
-```
-
-需要后端提供：
+需要：
 
 ```http
 GET /orders/{id}
@@ -320,22 +363,19 @@ GET /orders/{id}
 
 详情页会展示：
 
-- 订单号
-- 订单状态
+- 订单号、状态、时间
 - 客户姓名和电话
-- 车牌号和车型
+- 车牌号、车型
 - 停车位
 - 服务类型
-- 下车地点
-- 取车地点
+- 下车地点、取车地点
 - 预计取车时间
 - 员工
-- 支付状态
-- 金额
+- 支付状态、金额
 - 备注
 - 服务时间线
 
-时间线字段可以类似：
+时间线格式可以这样：
 
 ```js
 timeline: [
@@ -346,33 +386,25 @@ timeline: [
 ]
 ```
 
-### 7. 调度中心需要后端
+### 9. 调度中心
 
-页面：
+页面：`src/views/dispatch/DispatchView.vue`
 
-```txt
-src/views/dispatch/DispatchView.vue
-```
+接口：`src/api/dispatch.js`
 
-接口文件：
-
-```txt
-src/api/dispatch.js
-```
-
-需要后端提供：
+需要：
 
 ```http
 GET /dispatch/board
 ```
 
-这个页面需要三块数据：
+调度中心需要：
 
 - 调度统计卡片
 - 调度任务列表
 - 员工状态列表
 
-前端期望结构：
+返回结构大概是：
 
 ```js
 {
@@ -382,7 +414,7 @@ GET /dispatch/board
 }
 ```
 
-任务列表里会用到：
+任务列表会用到：
 
 ```js
 {
@@ -401,45 +433,24 @@ GET /dispatch/board
 }
 ```
 
-员工列表里会用到：
+### 10. 停车位管理
 
-```js
-{
-  id,
-  name,
-  phone,
-  status,
-  area,
-  currentTask
-}
-```
+页面：`src/views/parking/ParkingView.vue`
 
-### 8. 停车位管理需要后端
+接口：`src/api/parking.js`
 
-页面：
-
-```txt
-src/views/parking/ParkingView.vue
-```
-
-接口文件：
-
-```txt
-src/api/parking.js
-```
-
-需要后端提供：
+需要：
 
 ```http
 GET /parking/slots
 ```
 
-前端会传筛选条件：
+前端筛选参数：
 
 ```js
 {
-  zone: string,
-  status: string
+  zone,
+  status
 }
 ```
 
@@ -448,17 +459,17 @@ GET /parking/slots
 ```js
 {
   summary: {
-    total: number,
-    available: number,
-    occupied: number,
-    reserved: number,
-    maintenance: number
+    total,
+    available,
+    occupied,
+    reserved,
+    maintenance
   },
   slots: []
 }
 ```
 
-车位列表里会用到：
+车位列表会用到：
 
 ```js
 {
@@ -473,24 +484,15 @@ GET /parking/slots
 }
 ```
 
-## 五、目前还没有做的后端动作
+## 目前还没做成按钮的后端动作
 
-现在前端已经做了展示、查询、创建订单、查看详情。
+现在页面已经有展示、筛选、创建订单、查看详情、个人信息编辑。
 
-下面这些属于后续可以继续加的操作，目前页面里还没有正式按钮：
+下面这些动作后面如果要做，需要再加接口和按钮：
 
 - 修改订单状态
 - 取消订单
 - 分配调度员工
+- 员工更新任务状态
 - 修改停车位状态
 - 支付或结算
-
-如果后面要做这些功能，建议继续在 `src/api` 里新增方法，不要直接在页面里写接口地址。
-
-## 六、字段不一样怎么办
-
-如果后端字段和前端字段不完全一致，优先在 `src/api/*.js` 里做转换。
-
-例如后端返回 `plate_number`，前端页面用的是 `plateNumber`，可以在 `src/api/orders.js` 里转换，而不是去改所有页面。
-
-这样页面会比较稳定，后端对接也更好改。

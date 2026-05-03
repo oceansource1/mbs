@@ -5,26 +5,29 @@
 
       <el-menu
         router
-        :default-active="$route.path"
+        :default-active="activeMenu"
         background-color="#1f2d3d"
         text-color="#ffffff"
         active-text-color="#ffd04b"
         class="menu"
       >
-        <el-menu-item index="/dashboard">Dashboard</el-menu-item>
-        <el-menu-item index="/orders">Order List</el-menu-item>
-        <el-menu-item index="/orders/create">Create Order</el-menu-item>
-        <el-menu-item index="/dispatch">Dispatch Center</el-menu-item>
-        <el-menu-item index="/parking">Parking Slots</el-menu-item>
+        <el-menu-item
+          v-for="item in menuItems"
+          :key="item.path"
+          :index="item.path"
+        >
+          {{ item.label }}
+        </el-menu-item>
       </el-menu>
     </el-aside>
 
     <el-container>
       <el-header class="header">
-        <div class="header-title">MBS Valet Parking Management System</div>
+        <div class="header-title">{{ pageTitle }}</div>
         <div class="header-right">
+          <el-tag size="small">{{ authStore.roleName }}</el-tag>
           <span class="username">
-            {{ authStore.userInfo?.username || 'Admin' }}
+            {{ authStore.userInfo?.displayName || authStore.userInfo?.username || 'User' }}
           </span>
           <el-button type="danger" plain size="small" @click="handleLogout">
             Logout
@@ -40,12 +43,49 @@
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '../../stores/auth'
 
+const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+
+const roleMenus = {
+  admin: [
+    { path: '/admin/home', label: 'Admin Home' },
+    { path: '/orders', label: 'Order List' },
+    { path: '/orders/create', label: 'Create Order' },
+    { path: '/dispatch', label: 'Dispatch Center' },
+    { path: '/parking', label: 'Parking Slots' },
+    { path: '/profile', label: 'Profile' },
+  ],
+  customer: [
+    { path: '/customer/home', label: 'Customer Home' },
+    { path: '/orders', label: 'My Orders' },
+    { path: '/orders/create', label: 'Create Order' },
+    { path: '/profile', label: 'Profile' },
+  ],
+  staff: [
+    { path: '/staff/home', label: 'Staff Home' },
+    { path: '/dispatch', label: 'Dispatch Center' },
+    { path: '/parking', label: 'Parking Slots' },
+    { path: '/profile', label: 'Profile' },
+  ],
+}
+
+const menuItems = computed(() => roleMenus[authStore.userRole] || roleMenus.customer)
+
+const activeMenu = computed(() => {
+  if (route.path.startsWith('/orders/') && route.path !== '/orders/create') {
+    return menuItems.value.some((item) => item.path === '/orders') ? '/orders' : ''
+  }
+
+  return route.path
+})
+
+const pageTitle = computed(() => route.meta.title || 'MBS Valet Parking Management System')
 
 const handleLogout = () => {
   authStore.logout()

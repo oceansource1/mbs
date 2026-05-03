@@ -2,8 +2,8 @@
   <div class="dashboard-page">
     <div class="page-header">
       <div>
-        <h2 class="page-title">Dashboard</h2>
-        <p class="page-subtitle">Welcome back to MBS Valet Parking Management System</p>
+        <h2 class="page-title">Admin Home</h2>
+        <p class="page-subtitle">Overview of orders, staff workload, and parking capacity</p>
       </div>
     </div>
 

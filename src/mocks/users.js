@@ -1,0 +1,32 @@
+export const mockUsers = {
+  admin: {
+    username: 'admin',
+    displayName: 'System Admin',
+    role: 'admin',
+    roleName: 'Administrator',
+    email: 'admin@mbs.local',
+    phone: '90000001',
+    department: 'Operations Management',
+    status: 'Active',
+  },
+  customer: {
+    username: 'customer',
+    displayName: 'Rachel Lim',
+    role: 'customer',
+    roleName: 'Customer',
+    email: 'customer@mbs.local',
+    phone: '92345678',
+    department: 'Customer Account',
+    status: 'Active',
+  },
+  staff: {
+    username: 'staff',
+    displayName: 'Jason Ng',
+    role: 'staff',
+    roleName: 'Staff',
+    email: 'staff@mbs.local',
+    phone: '90010003',
+    department: 'Valet Team',
+    status: 'On Duty',
+  },
+}

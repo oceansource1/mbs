@@ -15,7 +15,7 @@ export const fetchDashboardSummary = () => {
     return wait(copy(mockDashboardSummary))
   }
 
-  // TODO backend: GET /dashboard/summary
+  // TODO backend: GET /admin/dashboard
   // Expected response: { kpis, orderStatusOverview, staffStatusOverview, recentOrders }
-  return http.get('/dashboard/summary')
+  return http.get('/admin/dashboard')
 }

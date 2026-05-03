@@ -24,6 +24,14 @@
           />
         </el-form-item>
 
+        <el-form-item label="Demo Role" prop="role">
+          <el-select v-model="loginForm.role" placeholder="Select role">
+            <el-option label="Administrator" value="admin" />
+            <el-option label="Customer" value="customer" />
+            <el-option label="Staff" value="staff" />
+          </el-select>
+        </el-form-item>
+
         <el-form-item>
           <el-button
             type="primary"
@@ -53,6 +61,7 @@ const loginLoading = ref(false)
 const loginForm = reactive({
   username: '',
   password: '',
+  role: 'admin',
 })
 
 const rules = {
@@ -61,6 +70,9 @@ const rules = {
   ],
   password: [
     { required: true, message: 'Please enter password', trigger: 'blur' },
+  ],
+  role: [
+    { required: true, message: 'Please select role', trigger: 'change' },
   ],
 }
 
@@ -73,7 +85,7 @@ const handleLogin = () => {
     try {
       await authStore.login(loginForm)
       ElMessage.success('Login successful')
-      router.push('/dashboard')
+      router.push(authStore.homePath)
     } catch (error) {
       ElMessage.error(error.message || 'Login failed')
     } finally {

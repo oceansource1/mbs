@@ -9,18 +9,23 @@ const wait = (data) =>
 
 export const login = (payload) => {
   if (USE_MOCK) {
+    const role = payload.role || 'admin'
+
     return wait({
-      token: 'mbs-demo-token',
+      token: `mbs-demo-token-${role}`,
       userInfo: {
-        username: payload.username,
-        role: 'admin',
+        username: payload.username || role,
+        displayName: payload.username || role,
+        role,
       },
     })
   }
 
   // TODO backend: POST /auth/login
   // Expected response: { token: string, userInfo: { username: string, role: string } }
-  return http.post('/auth/login', payload)
+  const { role, ...loginPayload } = payload
+
+  return http.post('/auth/login', loginPayload)
 }
 
 export const logout = () => {
