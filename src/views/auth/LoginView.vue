@@ -25,7 +25,12 @@
         </el-form-item>
 
         <el-form-item>
-          <el-button type="primary" class="login-btn" @click="handleLogin">
+          <el-button
+            type="primary"
+            class="login-btn"
+            :loading="loginLoading"
+            @click="handleLogin"
+          >
             Login
           </el-button>
         </el-form-item>
@@ -43,6 +48,7 @@ import { useAuthStore } from '../../stores/auth'
 const router = useRouter()
 const authStore = useAuthStore()
 const loginFormRef = ref()
+const loginLoading = ref(false)
 
 const loginForm = reactive({
   username: '',
@@ -59,12 +65,20 @@ const rules = {
 }
 
 const handleLogin = () => {
-  loginFormRef.value.validate((valid) => {
+  loginFormRef.value.validate(async (valid) => {
     if (!valid) return
 
-    authStore.login(loginForm)
-    ElMessage.success('Login successful')
-    router.push('/dashboard')
+    loginLoading.value = true
+
+    try {
+      await authStore.login(loginForm)
+      ElMessage.success('Login successful')
+      router.push('/dashboard')
+    } catch (error) {
+      ElMessage.error(error.message || 'Login failed')
+    } finally {
+      loginLoading.value = false
+    }
   })
 }
 </script>

@@ -56,7 +56,7 @@
     </el-card>
 
     <el-card shadow="never" class="table-card">
-      <el-table :data="filteredOrders" style="width: 100%">
+      <el-table v-loading="loading" :data="orders" style="width: 100%">
         <el-table-column prop="orderNo" label="Order No" width="180" />
         <el-table-column prop="customerName" label="Customer" width="140" />
         <el-table-column prop="phone" label="Phone" width="150" />
@@ -86,8 +86,10 @@
         <el-pagination
           background
           layout="prev, pager, next"
-          :total="filteredOrders.length"
-          :page-size="5"
+          :current-page="pagination.page"
+          :page-size="pagination.pageSize"
+          :total="pagination.total"
+          @current-change="handlePageChange"
         />
       </div>
     </el-card>
@@ -95,11 +97,14 @@
 </template>
 
 <script setup>
-import { computed, reactive } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { fetchOrders } from '../../api/orders'
 
 const router = useRouter()
+const loading = ref(false)
+const orders = ref([])
 
 const filters = reactive({
   keyword: '',
@@ -107,77 +112,10 @@ const filters = reactive({
   dateRange: [],
 })
 
-const orderList = [
-  {
-    id: 1,
-    orderNo: 'MBS20260320001',
-    customerName: 'Alex Tan',
-    phone: '91234567',
-    plateNumber: 'SBA1234X',
-    vehicleType: 'BMW 5 Series',
-    checkInTime: '2026-03-20 09:10',
-    slot: 'A-12',
-    status: 'Pending Pickup',
-  },
-  {
-    id: 2,
-    orderNo: 'MBS20260320002',
-    customerName: 'Rachel Lim',
-    phone: '92345678',
-    plateNumber: 'SMC8899P',
-    vehicleType: 'Mercedes C-Class',
-    checkInTime: '2026-03-20 09:25',
-    slot: 'B-08',
-    status: 'Parked',
-  },
-  {
-    id: 3,
-    orderNo: 'MBS20260320003',
-    customerName: 'Daniel Ong',
-    phone: '93456789',
-    plateNumber: 'SKD4567T',
-    vehicleType: 'Tesla Model 3',
-    checkInTime: '2026-03-20 09:40',
-    slot: 'C-03',
-    status: 'Retrieval Requested',
-  },
-  {
-    id: 4,
-    orderNo: 'MBS20260320004',
-    customerName: 'Sophia Lee',
-    phone: '94567890',
-    plateNumber: 'SLL7788K',
-    vehicleType: 'Audi A6',
-    checkInTime: '2026-03-20 10:05',
-    slot: 'A-05',
-    status: 'Completed',
-  },
-  {
-    id: 5,
-    orderNo: 'MBS20260320005',
-    customerName: 'Ethan Goh',
-    phone: '95678901',
-    plateNumber: 'SMM4321R',
-    vehicleType: 'Lexus RX',
-    checkInTime: '2026-03-20 10:18',
-    slot: 'B-11',
-    status: 'Cancelled',
-  },
-]
-
-const filteredOrders = computed(() => {
-  return orderList.filter((order) => {
-    const keyword = filters.keyword.trim().toLowerCase()
-    const matchKeyword =
-      !keyword ||
-      order.customerName.toLowerCase().includes(keyword) ||
-      order.plateNumber.toLowerCase().includes(keyword) ||
-      order.orderNo.toLowerCase().includes(keyword)
-
-    const matchStatus = !filters.status || order.status === filters.status
-
-    return matchKeyword && matchStatus
-  })
+const pagination = reactive({
+  page: 1,
+  pageSize: 5,
+  total: 0,
 })
 
 const getStatusTagType = (status) => {
@@ -191,15 +129,62 @@ const getStatusTagType = (status) => {
   return statusMap[status] || 'info'
 }
 
+const formatDate = (value) => {
+  if (!value) return ''
+
+  const date = value instanceof Date ? value : new Date(value)
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+const getSearchParams = () => {
+  const [startDate, endDate] = Array.isArray(filters.dateRange)
+    ? filters.dateRange
+    : []
+
+  return {
+    keyword: filters.keyword.trim(),
+    status: filters.status,
+    startDate: formatDate(startDate),
+    endDate: formatDate(endDate),
+    page: pagination.page,
+    pageSize: pagination.pageSize,
+  }
+}
+
+const loadOrders = async () => {
+  loading.value = true
+
+  try {
+    const result = await fetchOrders(getSearchParams())
+
+    orders.value = result.list
+    pagination.total = result.total
+  } catch (error) {
+    ElMessage.error(error.message || 'Failed to load orders')
+  } finally {
+    loading.value = false
+  }
+}
+
 const handleSearch = () => {
-  ElMessage.success('Filter applied')
+  pagination.page = 1
+  loadOrders()
 }
 
 const handleReset = () => {
   filters.keyword = ''
   filters.status = ''
   filters.dateRange = []
-  ElMessage.success('Filters reset')
+  pagination.page = 1
+  loadOrders()
+}
+
+const handlePageChange = (page) => {
+  pagination.page = page
+  loadOrders()
 }
 
 const goToCreateOrder = () => {
@@ -209,6 +194,10 @@ const goToCreateOrder = () => {
 const viewDetail = (id) => {
   router.push(`/orders/${id}`)
 }
+
+onMounted(() => {
+  loadOrders()
+})
 </script>
 
 <style scoped>

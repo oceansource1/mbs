@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { login as loginApi, logout as logoutApi } from '../api/auth'
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -11,21 +12,19 @@ export const useAuthStore = defineStore('auth', {
   },
 
   actions: {
-    login(loginForm) {
-      const fakeToken = 'mbs-demo-token'
-      const fakeUser = {
-        username: loginForm.username,
-        role: 'admin',
-      }
+    async login(loginForm) {
+      const { token, userInfo } = await loginApi(loginForm)
 
-      this.token = fakeToken
-      this.userInfo = fakeUser
+      this.token = token
+      this.userInfo = userInfo
 
-      localStorage.setItem('token', fakeToken)
-      localStorage.setItem('userInfo', JSON.stringify(fakeUser))
+      localStorage.setItem('token', token)
+      localStorage.setItem('userInfo', JSON.stringify(userInfo))
     },
 
     logout() {
+      logoutApi().catch(() => {})
+
       this.token = ''
       this.userInfo = null
 

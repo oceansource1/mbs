@@ -7,36 +7,12 @@
       </div>
     </div>
 
-    <el-row :gutter="20" class="kpi-row">
-      <el-col :span="6">
+    <el-row v-loading="loading" :gutter="20" class="kpi-row">
+      <el-col v-for="item in summary.kpis" :key="item.label" :span="6">
         <el-card shadow="hover" class="kpi-card">
-          <div class="kpi-label">Today's Orders</div>
-          <div class="kpi-value">128</div>
-          <div class="kpi-extra">+12% from yesterday</div>
-        </el-card>
-      </el-col>
-
-      <el-col :span="6">
-        <el-card shadow="hover" class="kpi-card">
-          <div class="kpi-label">Active Vehicles</div>
-          <div class="kpi-value">64</div>
-          <div class="kpi-extra">Currently in parking flow</div>
-        </el-card>
-      </el-col>
-
-      <el-col :span="6">
-        <el-card shadow="hover" class="kpi-card">
-          <div class="kpi-label">Available Slots</div>
-          <div class="kpi-value">36</div>
-          <div class="kpi-extra">Remaining parking capacity</div>
-        </el-card>
-      </el-col>
-
-      <el-col :span="6">
-        <el-card shadow="hover" class="kpi-card">
-          <div class="kpi-label">Avg Waiting Time</div>
-          <div class="kpi-value">8 min</div>
-          <div class="kpi-extra">Pickup & drop-off average</div>
+          <div class="kpi-label">{{ item.label }}</div>
+          <div class="kpi-value">{{ item.value }}</div>
+          <div class="kpi-extra">{{ item.extra }}</div>
         </el-card>
       </el-col>
     </el-row>
@@ -49,21 +25,13 @@
           </template>
 
           <div class="status-list">
-            <div class="status-item">
-              <span class="status-name">Pending Pickup</span>
-              <el-tag type="warning">12</el-tag>
-            </div>
-            <div class="status-item">
-              <span class="status-name">Parked</span>
-              <el-tag type="success">38</el-tag>
-            </div>
-            <div class="status-item">
-              <span class="status-name">Retrieval Requested</span>
-              <el-tag type="danger">9</el-tag>
-            </div>
-            <div class="status-item">
-              <span class="status-name">Completed Today</span>
-              <el-tag>69</el-tag>
+            <div
+              v-for="item in summary.orderStatusOverview"
+              :key="item.name"
+              class="status-item"
+            >
+              <span class="status-name">{{ item.name }}</span>
+              <el-tag :type="item.type">{{ item.count }}</el-tag>
             </div>
           </div>
         </el-card>
@@ -76,21 +44,13 @@
           </template>
 
           <div class="status-list">
-            <div class="status-item">
-              <span class="status-name">Available Staff</span>
-              <el-tag type="success">14</el-tag>
-            </div>
-            <div class="status-item">
-              <span class="status-name">Busy Staff</span>
-              <el-tag type="warning">6</el-tag>
-            </div>
-            <div class="status-item">
-              <span class="status-name">Off Duty</span>
-              <el-tag type="info">3</el-tag>
-            </div>
-            <div class="status-item">
-              <span class="status-name">High Load Alert</span>
-              <el-tag type="danger">2</el-tag>
+            <div
+              v-for="item in summary.staffStatusOverview"
+              :key="item.name"
+              class="status-item"
+            >
+              <span class="status-name">{{ item.name }}</span>
+              <el-tag :type="item.type">{{ item.count }}</el-tag>
             </div>
           </div>
         </el-card>
@@ -102,7 +62,7 @@
         <div class="card-header">Recent Orders</div>
       </template>
 
-      <el-table :data="recentOrders" style="width: 100%">
+      <el-table v-loading="loading" :data="summary.recentOrders" style="width: 100%">
         <el-table-column prop="orderNo" label="Order No" width="180" />
         <el-table-column prop="customerName" label="Customer" width="140" />
         <el-table-column prop="plateNumber" label="Plate Number" width="140" />
@@ -121,40 +81,18 @@
 </template>
 
 <script setup>
-const recentOrders = [
-  {
-    orderNo: 'MBS20260320001',
-    customerName: 'Alex Tan',
-    plateNumber: 'SBA1234X',
-    vehicleType: 'BMW 5 Series',
-    status: 'Pending Pickup',
-    checkInTime: '2026-03-20 09:10',
-  },
-  {
-    orderNo: 'MBS20260320002',
-    customerName: 'Rachel Lim',
-    plateNumber: 'SMC8899P',
-    vehicleType: 'Mercedes C-Class',
-    status: 'Parked',
-    checkInTime: '2026-03-20 09:25',
-  },
-  {
-    orderNo: 'MBS20260320003',
-    customerName: 'Daniel Ong',
-    plateNumber: 'SKD4567T',
-    vehicleType: 'Tesla Model 3',
-    status: 'Retrieval Requested',
-    checkInTime: '2026-03-20 09:40',
-  },
-  {
-    orderNo: 'MBS20260320004',
-    customerName: 'Sophia Lee',
-    plateNumber: 'SLL7788K',
-    vehicleType: 'Audi A6',
-    status: 'Completed',
-    checkInTime: '2026-03-20 10:05',
-  },
-]
+import { onMounted, reactive, ref } from 'vue'
+import { ElMessage } from 'element-plus'
+import { fetchDashboardSummary } from '../../api/dashboard'
+
+const loading = ref(false)
+
+const summary = reactive({
+  kpis: [],
+  orderStatusOverview: [],
+  staffStatusOverview: [],
+  recentOrders: [],
+})
 
 const getStatusTagType = (status) => {
   const statusMap = {
@@ -165,6 +103,24 @@ const getStatusTagType = (status) => {
   }
   return statusMap[status] || 'info'
 }
+
+const loadDashboard = async () => {
+  loading.value = true
+
+  try {
+    const result = await fetchDashboardSummary()
+
+    Object.assign(summary, result)
+  } catch (error) {
+    ElMessage.error(error.message || 'Failed to load dashboard data')
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => {
+  loadDashboard()
+})
 </script>
 
 <style scoped>
