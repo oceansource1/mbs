@@ -29,11 +29,22 @@
             clearable
             style="width: 180px"
           >
-            <el-option label="Pending Pickup" value="Pending Pickup" />
-            <el-option label="Parked" value="Parked" />
-            <el-option label="Retrieval Requested" value="Retrieval Requested" />
+            <el-option label="Waiting" value="Waiting" />
+            <el-option label="In Progress" value="In Progress" />
             <el-option label="Completed" value="Completed" />
             <el-option label="Cancelled" value="Cancelled" />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="Priority">
+          <el-select
+            v-model="filters.priority"
+            placeholder="Select priority"
+            clearable
+            style="width: 160px"
+          >
+            <el-option label="High" value="High" />
+            <el-option label="Normal" value="Normal" />
           </el-select>
         </el-form-item>
 
@@ -59,6 +70,20 @@
       <el-table v-loading="loading" :data="orders" style="width: 100%">
         <el-table-column prop="orderNo" label="Order No" width="180" />
         <el-table-column prop="customerName" label="Customer" width="140" />
+        <el-table-column prop="isVip" label="VIP" width="100">
+          <template #default="scope">
+            <el-tag :type="scope.row.isVip ? 'danger' : 'info'">
+              {{ scope.row.isVip ? 'VIP' : 'Normal' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="priority" label="Priority" width="110">
+          <template #default="scope">
+            <el-tag :type="scope.row.priority === 'High' ? 'danger' : 'info'">
+              {{ scope.row.priority }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="phone" label="Phone" width="150" />
         <el-table-column prop="plateNumber" label="Plate Number" width="140" />
         <el-table-column prop="vehicleType" label="Vehicle Type" width="170" />
@@ -109,6 +134,7 @@ const orders = ref([])
 const filters = reactive({
   keyword: '',
   status: '',
+  priority: '',
   dateRange: [],
 })
 
@@ -120,10 +146,9 @@ const pagination = reactive({
 
 const getStatusTagType = (status) => {
   const statusMap = {
-    'Pending Pickup': 'warning',
-    Parked: 'success',
-    'Retrieval Requested': 'danger',
-    Completed: '',
+    Waiting: 'warning',
+    'In Progress': 'primary',
+    Completed: 'success',
     Cancelled: 'info',
   }
   return statusMap[status] || 'info'
@@ -147,6 +172,7 @@ const getSearchParams = () => {
   return {
     keyword: filters.keyword.trim(),
     status: filters.status,
+    priority: filters.priority,
     startDate: formatDate(startDate),
     endDate: formatDate(endDate),
     page: pagination.page,
@@ -177,6 +203,7 @@ const handleSearch = () => {
 const handleReset = () => {
   filters.keyword = ''
   filters.status = ''
+  filters.priority = ''
   filters.dateRange = []
   pagination.page = 1
   loadOrders()

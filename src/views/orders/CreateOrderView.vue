@@ -20,15 +20,26 @@
         <div class="section-title">Customer Information</div>
 
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="8">
             <el-form-item label="Customer Name" prop="customerName">
               <el-input v-model="form.customerName" placeholder="Enter customer name" />
             </el-form-item>
           </el-col>
 
-          <el-col :span="12">
+          <el-col :span="8">
             <el-form-item label="Phone" prop="phone">
               <el-input v-model="form.phone" placeholder="Enter phone number" />
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="8">
+            <el-form-item label="VIP Order">
+              <el-switch
+                v-model="form.isVip"
+                :disabled="authStore.userRole === 'vip'"
+                active-text="Yes"
+                inactive-text="No"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -55,9 +66,9 @@
           <el-col :span="8">
             <el-form-item label="Service Type" prop="serviceType">
               <el-select v-model="form.serviceType" placeholder="Select service">
-                <el-option label="Standard Parking" value="Standard Parking" />
-                <el-option label="Express Retrieval" value="Express Retrieval" />
-                <el-option label="VIP Service" value="VIP Service" />
+                <el-option label="Parking" value="Parking" />
+                <el-option label="Retrieval" value="Retrieval" />
+                <el-option label="Pick Up" value="Pick Up" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -125,17 +136,20 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { createOrder } from '../../api/orders'
+import { useAuthStore } from '../../stores/auth'
 
 const router = useRouter()
+const authStore = useAuthStore()
 const formRef = ref()
 const submitting = ref(false)
 
 const form = reactive({
   customerName: '',
   phone: '',
+  isVip: authStore.userRole === 'vip',
   plateNumber: '',
   vehicleType: '',
-  serviceType: 'Standard Parking',
+  serviceType: 'Parking',
   dropOffLocation: '',
   pickupLocation: '',
   expectedPickupTime: '',
@@ -188,6 +202,7 @@ const handleSubmit = () => {
 
 const handleReset = () => {
   formRef.value.resetFields()
+  form.isVip = authStore.userRole === 'vip'
   form.remarks = ''
 }
 

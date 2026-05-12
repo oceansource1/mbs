@@ -4,24 +4,25 @@ import { login as loginApi, logout as logoutApi } from '../api/auth'
 const roleHomeMap = {
   admin: '/admin/home',
   customer: '/customer/home',
+  vip: '/customer/home',
   staff: '/staff/home',
 }
 
 const roleNameMap = {
   admin: 'Administrator',
   customer: 'Customer',
+  vip: 'VIP Customer',
   staff: 'Staff',
 }
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
-    token: localStorage.getItem('token') || '',
     userInfo: JSON.parse(localStorage.getItem('userInfo') || 'null'),
   }),
 
   getters: {
-    isLoggedIn: (state) => !!state.token,
-    userRole: (state) => String(state.userInfo?.role || 'admin').toLowerCase(),
+    isLoggedIn: (state) => !!state.userInfo,
+    userRole: (state) => String(state.userInfo?.role || 'customer').toLowerCase(),
     roleName() {
       return roleNameMap[this.userRole] || 'User'
     },
@@ -32,12 +33,9 @@ export const useAuthStore = defineStore('auth', {
 
   actions: {
     async login(loginForm) {
-      const { token, userInfo } = await loginApi(loginForm)
+      const { userInfo } = await loginApi(loginForm)
 
-      this.token = token
       this.userInfo = userInfo
-
-      localStorage.setItem('token', token)
       localStorage.setItem('userInfo', JSON.stringify(userInfo))
     },
 
@@ -49,10 +47,7 @@ export const useAuthStore = defineStore('auth', {
     logout() {
       logoutApi().catch(() => {})
 
-      this.token = ''
       this.userInfo = null
-
-      localStorage.removeItem('token')
       localStorage.removeItem('userInfo')
     },
   },

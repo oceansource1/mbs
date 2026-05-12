@@ -16,6 +16,7 @@ import ParkingView from '../views/parking/ParkingView.vue'
 const roleHomeMap = {
   admin: '/admin/home',
   customer: '/customer/home',
+  vip: '/customer/home',
   staff: '/staff/home',
 }
 
@@ -64,7 +65,7 @@ const routes = [
         component: CustomerHomeView,
         meta: {
           title: 'Customer Home',
-          roles: ['customer'],
+          roles: ['customer', 'vip'],
         },
       },
       {
@@ -82,7 +83,7 @@ const routes = [
         component: ProfileView,
         meta: {
           title: 'Profile',
-          roles: ['admin', 'customer', 'staff'],
+          roles: ['admin', 'customer', 'vip', 'staff'],
         },
       },
       {
@@ -91,7 +92,7 @@ const routes = [
         component: OrderListView,
         meta: {
           title: 'Order List',
-          roles: ['admin', 'customer'],
+          roles: ['admin', 'customer', 'vip'],
         },
       },
       {
@@ -100,7 +101,7 @@ const routes = [
         component: CreateOrderView,
         meta: {
           title: 'Create Order',
-          roles: ['admin', 'customer'],
+          roles: ['admin', 'customer', 'vip'],
         },
       },
       {
@@ -109,7 +110,7 @@ const routes = [
         component: OrderDetailView,
         meta: {
           title: 'Order Detail',
-          roles: ['admin', 'customer', 'staff'],
+          roles: ['admin', 'customer', 'vip', 'staff'],
         },
       },
       {

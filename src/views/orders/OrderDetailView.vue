@@ -7,6 +7,12 @@
       </div>
 
       <div class="header-actions">
+        <el-tag v-if="order" :type="order.isVip ? 'danger' : 'info'" size="large">
+          {{ order.isVip ? 'VIP' : 'Normal' }}
+        </el-tag>
+        <el-tag v-if="order" :type="order.priority === 'High' ? 'danger' : 'info'" size="large">
+          {{ order.priority }}
+        </el-tag>
         <el-tag v-if="order" :type="getStatusTagType(order.status)" size="large">
           {{ order.status }}
         </el-tag>
@@ -19,6 +25,29 @@
     </el-card>
 
     <div v-else v-loading="loading" class="detail-content">
+      <el-card v-if="canEditStatus" shadow="never" class="detail-card">
+        <template #header>
+          <div class="card-header">Status Update</div>
+        </template>
+
+        <div class="status-editor">
+          <el-select v-model="nextStatus" placeholder="Select status" style="width: 220px">
+            <el-option label="Waiting" value="Waiting" />
+            <el-option label="In Progress" value="In Progress" />
+            <el-option label="Completed" value="Completed" />
+            <el-option label="Cancelled" value="Cancelled" />
+          </el-select>
+          <el-button
+            type="primary"
+            :loading="savingStatus"
+            :disabled="!nextStatus || nextStatus === order?.status"
+            @click="handleStatusUpdate"
+          >
+            Update Status
+          </el-button>
+        </div>
+      </el-card>
+
       <el-card shadow="never" class="detail-card">
         <template #header>
           <div class="card-header">Order Overview</div>
@@ -35,6 +64,15 @@
               {{ order?.paymentStatus }}
             </el-tag>
           </el-descriptions-item>
+          <el-descriptions-item label="Staff Confirmed">
+            {{ order?.staffConfirmed ? 'Yes' : 'No' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="Customer Confirmed">
+            {{ order?.customerConfirmed ? 'Yes' : 'No' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="Customer Confirmation">
+            {{ order?.customerConfirmRequired ? 'Required' : 'Not required' }}
+          </el-descriptions-item>
         </el-descriptions>
       </el-card>
 
@@ -48,6 +86,16 @@
             <el-descriptions :column="1" border>
               <el-descriptions-item label="Name">{{ order?.customerName }}</el-descriptions-item>
               <el-descriptions-item label="Phone">{{ order?.phone }}</el-descriptions-item>
+              <el-descriptions-item label="VIP Order">
+                <el-tag :type="order?.isVip ? 'danger' : 'info'">
+                  {{ order?.isVip ? 'Yes' : 'No' }}
+                </el-tag>
+              </el-descriptions-item>
+              <el-descriptions-item label="Priority">
+                <el-tag :type="order?.priority === 'High' ? 'danger' : 'info'">
+                  {{ order?.priority || 'Normal' }}
+                </el-tag>
+              </el-descriptions-item>
               <el-descriptions-item label="Drop-off">{{ order?.dropOffLocation }}</el-descriptions-item>
               <el-descriptions-item label="Pickup">{{ order?.pickupLocation }}</el-descriptions-item>
               <el-descriptions-item label="Expected Pickup">
@@ -98,21 +146,25 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { fetchOrderDetail } from '../../api/orders'
+import { fetchOrderDetail, updateOrderStatus } from '../../api/orders'
+import { useAuthStore } from '../../stores/auth'
 
 const route = useRoute()
 const router = useRouter()
+const authStore = useAuthStore()
 const loading = ref(false)
+const savingStatus = ref(false)
 const order = ref(null)
+const nextStatus = ref('')
 
 const timeline = computed(() => order.value?.timeline || [])
+const canEditStatus = computed(() => ['admin', 'staff'].includes(authStore.userRole))
 
 const getStatusTagType = (status) => {
   const statusMap = {
-    'Pending Pickup': 'warning',
-    Parked: 'success',
-    'Retrieval Requested': 'danger',
-    Completed: '',
+    Waiting: 'warning',
+    'In Progress': 'primary',
+    Completed: 'success',
     Cancelled: 'info',
   }
 
@@ -130,6 +182,7 @@ const loadOrder = async () => {
 
   try {
     order.value = await fetchOrderDetail(route.params.id)
+    nextStatus.value = order.value?.status || ''
   } catch (error) {
     ElMessage.error(error.message || 'Failed to load order')
   } finally {
@@ -139,6 +192,21 @@ const loadOrder = async () => {
 
 const goBack = () => {
   router.back()
+}
+
+const handleStatusUpdate = async () => {
+  if (!order.value?.id || !nextStatus.value) return
+
+  savingStatus.value = true
+
+  try {
+    order.value = await updateOrderStatus(order.value.id, nextStatus.value)
+    ElMessage.success('Order status updated')
+  } catch (error) {
+    ElMessage.error(error.message || 'Failed to update order status')
+  } finally {
+    savingStatus.value = false
+  }
 }
 
 onMounted(() => {
@@ -194,5 +262,11 @@ onMounted(() => {
   font-size: 16px;
   font-weight: 600;
   color: #1f2d3d;
+}
+
+.status-editor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 </style>

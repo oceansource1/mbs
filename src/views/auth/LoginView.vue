@@ -28,6 +28,7 @@
           <el-select v-model="loginForm.role" placeholder="Select role">
             <el-option label="Administrator" value="admin" />
             <el-option label="Customer" value="customer" />
+            <el-option label="VIP Customer" value="vip" />
             <el-option label="Staff" value="staff" />
           </el-select>
         </el-form-item>

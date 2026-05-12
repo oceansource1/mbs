@@ -67,6 +67,12 @@ const roleMenus = {
     { path: '/orders/create', label: 'Create Order' },
     { path: '/profile', label: 'Profile' },
   ],
+  vip: [
+    { path: '/customer/home', label: 'VIP Home' },
+    { path: '/orders', label: 'My Orders' },
+    { path: '/orders/create', label: 'Create VIP Order' },
+    { path: '/profile', label: 'Profile' },
+  ],
   staff: [
     { path: '/staff/home', label: 'Staff Home' },
     { path: '/dispatch', label: 'Dispatch Center' },

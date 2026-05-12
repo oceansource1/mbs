@@ -19,6 +19,16 @@ export const mockUsers = {
     department: 'Customer Account',
     status: 'Active',
   },
+  vip: {
+    username: 'vip',
+    displayName: 'Alex Tan',
+    role: 'vip',
+    roleName: 'VIP Customer',
+    email: 'vip@mbs.local',
+    phone: '91234567',
+    department: 'VIP Customer Account',
+    status: 'Active',
+  },
   staff: {
     username: 'staff',
     displayName: 'Jason Ng',

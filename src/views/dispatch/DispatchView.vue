@@ -26,25 +26,31 @@
               <span>Task Queue</span>
               <el-radio-group v-model="activeType" size="small">
                 <el-radio-button label="All" />
-                <el-radio-button label="Pickup" />
+                <el-radio-button label="Pick Up" />
                 <el-radio-button label="Parking" />
                 <el-radio-button label="Retrieval" />
-                <el-radio-button label="Return" />
               </el-radio-group>
             </div>
           </template>
 
           <el-table v-loading="loading" :data="filteredTasks" style="width: 100%">
             <el-table-column prop="taskNo" label="Task No" width="170" />
-            <el-table-column prop="taskType" label="Type" width="110">
+            <el-table-column prop="type" label="Type" width="110">
               <template #default="scope">
-                <el-tag :type="getTaskType(scope.row.taskType)">
-                  {{ scope.row.taskType }}
+                <el-tag :type="getTaskType(scope.row.type)">
+                  {{ scope.row.type }}
                 </el-tag>
               </template>
             </el-table-column>
             <el-table-column prop="orderNo" label="Order No" width="180" />
             <el-table-column prop="plateNumber" label="Plate" width="120" />
+            <el-table-column prop="isVip" label="VIP" width="90">
+              <template #default="scope">
+                <el-tag :type="scope.row.isVip ? 'danger' : 'info'">
+                  {{ scope.row.isVip ? 'VIP' : 'Normal' }}
+                </el-tag>
+              </template>
+            </el-table-column>
             <el-table-column prop="priority" label="Priority" width="110">
               <template #default="scope">
                 <el-tag :type="scope.row.priority === 'High' ? 'danger' : 'info'">
@@ -116,15 +122,14 @@ const board = reactive({
 const filteredTasks = computed(() => {
   if (activeType.value === 'All') return board.tasks
 
-  return board.tasks.filter((task) => task.taskType === activeType.value)
+  return board.tasks.filter((task) => task.type === activeType.value)
 })
 
 const getTaskType = (type) => {
   const typeMap = {
-    Pickup: 'warning',
+    'Pick Up': 'warning',
     Parking: 'success',
     Retrieval: 'danger',
-    Return: '',
   }
 
   return typeMap[type] || 'info'
@@ -135,6 +140,7 @@ const getStatusType = (status) => {
     Waiting: 'warning',
     'In Progress': 'primary',
     Completed: 'success',
+    Cancelled: 'info',
   }
 
   return statusMap[status] || 'info'
