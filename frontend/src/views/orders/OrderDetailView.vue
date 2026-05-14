@@ -25,6 +25,7 @@
     </el-card>
 
     <div v-else v-loading="loading" class="detail-content">
+      <!-- 状态修改（admin / staff） -->
       <el-card v-if="canEditStatus" shadow="never" class="detail-card">
         <template #header>
           <div class="card-header">Status Update</div>
@@ -44,6 +45,52 @@
             @click="handleStatusUpdate"
           >
             Update Status
+          </el-button>
+        </div>
+      </el-card>
+
+      <!-- Pick Up 员工确认（admin / staff 可操作，Pick Up 且 staff 尚未确认时显示） -->
+      <el-card
+        v-if="canStaffConfirm"
+        shadow="never"
+        class="detail-card"
+      >
+        <template #header>
+          <div class="card-header">Staff Action</div>
+        </template>
+        <div class="status-editor">
+          <span style="color:#606266; font-size:14px;">
+            Vehicle has been delivered to the pickup location. Confirm to notify the customer.
+          </span>
+          <el-button
+            type="warning"
+            :loading="confirmingStaff"
+            @click="handleStaffConfirm"
+          >
+            Confirm Delivery
+          </el-button>
+        </div>
+      </el-card>
+
+      <!-- Pick Up 客户确认（customer / vip / admin 可操作，staff 已确认且客户尚未确认时显示） -->
+      <el-card
+        v-if="canCustomerConfirm"
+        shadow="never"
+        class="detail-card"
+      >
+        <template #header>
+          <div class="card-header">Customer Confirmation</div>
+        </template>
+        <div class="status-editor">
+          <span style="color:#606266; font-size:14px;">
+            The staff has delivered your vehicle. Please confirm that you have received it.
+          </span>
+          <el-button
+            type="success"
+            :loading="confirmingCustomer"
+            @click="handleCustomerConfirm"
+          >
+            Confirm Vehicle Received
           </el-button>
         </div>
       </el-card>
@@ -146,7 +193,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { fetchOrderDetail, updateOrderStatus } from '../../api/orders'
+import { fetchOrderDetail, updateOrderStatus, confirmStaffTaskById, confirmCustomerPickupByOrderId } from '../../api/orders'
 import { useAuthStore } from '../../stores/auth'
 
 const route = useRoute()
@@ -154,11 +201,27 @@ const router = useRouter()
 const authStore = useAuthStore()
 const loading = ref(false)
 const savingStatus = ref(false)
+const confirmingStaff = ref(false)
+const confirmingCustomer = ref(false)
 const order = ref(null)
 const nextStatus = ref('')
 
 const timeline = computed(() => order.value?.timeline || [])
 const canEditStatus = computed(() => ['admin', 'staff'].includes(authStore.userRole))
+
+// Pick Up 员工确认：admin 或 staff，且 Pick Up 任务 In Progress 且 staff 尚未确认
+const canStaffConfirm = computed(() =>
+  ['admin', 'staff'].includes(authStore.userRole) &&
+  order.value?.serviceType === 'Pick Up' &&
+  order.value?.status === 'In Progress' &&
+  !order.value?.staffConfirmed
+)
+
+// Pick Up 客户确认：customer / vip / admin，且 staff 已确认客户尚未确认
+const canCustomerConfirm = computed(() =>
+  ['admin', 'customer', 'vip'].includes(authStore.userRole) &&
+  order.value?.customerConfirmRequired === true
+)
 
 const getStatusTagType = (status) => {
   const statusMap = {
@@ -201,11 +264,39 @@ const handleStatusUpdate = async () => {
 
   try {
     order.value = await updateOrderStatus(order.value.id, nextStatus.value)
+    nextStatus.value = order.value?.status || ''
     ElMessage.success('Order status updated')
   } catch (error) {
     ElMessage.error(error.message || 'Failed to update order status')
   } finally {
     savingStatus.value = false
+  }
+}
+
+const handleStaffConfirm = async () => {
+  if (!order.value?.id) return
+  confirmingStaff.value = true
+  try {
+    await confirmStaffTaskById(order.value.id)
+    await loadOrder()
+    ElMessage.success('Delivery confirmed. Waiting for customer confirmation.')
+  } catch (error) {
+    ElMessage.error(error.message || 'Failed to confirm delivery')
+  } finally {
+    confirmingStaff.value = false
+  }
+}
+
+const handleCustomerConfirm = async () => {
+  if (!order.value?.id) return
+  confirmingCustomer.value = true
+  try {
+    order.value = await confirmCustomerPickupByOrderId(order.value.id)
+    ElMessage.success('Vehicle received confirmed. Order completed.')
+  } catch (error) {
+    ElMessage.error(error.message || 'Failed to confirm pickup')
+  } finally {
+    confirmingCustomer.value = false
   }
 }
 

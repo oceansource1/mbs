@@ -458,8 +458,8 @@ export const confirmStaffTaskById = (taskId, payload = {}) => {
     return wait(copy(task))
   }
 
-  // TODO backend: PATCH /staff/tasks/{id}/staff-confirm
-  return http.patch(`/staff/tasks/${taskId}/staff-confirm`, payload)
+  // 通过 order id 触发 staff-confirm
+  return http.patch(`/staff/orders/${taskId}/staff-confirm`, payload)
 }
 
 export const confirmCustomerPickupByOrderId = (orderId) => {

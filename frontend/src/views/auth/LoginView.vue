@@ -24,14 +24,6 @@
           />
         </el-form-item>
 
-        <el-form-item label="Demo Role" prop="role">
-          <el-select v-model="loginForm.role" placeholder="Select role">
-            <el-option label="Administrator" value="admin" />
-            <el-option label="Customer" value="customer" />
-            <el-option label="VIP Customer" value="vip" />
-            <el-option label="Staff" value="staff" />
-          </el-select>
-        </el-form-item>
 
         <el-form-item>
           <el-button
@@ -62,19 +54,11 @@ const loginLoading = ref(false)
 const loginForm = reactive({
   username: '',
   password: '',
-  role: 'admin',
 })
 
 const rules = {
-  username: [
-    { required: true, message: 'Please enter username', trigger: 'blur' },
-  ],
-  password: [
-    { required: true, message: 'Please enter password', trigger: 'blur' },
-  ],
-  role: [
-    { required: true, message: 'Please select role', trigger: 'change' },
-  ],
+  username: [{ required: true, message: 'Please enter username', trigger: 'blur' }],
+  password: [{ required: true, message: 'Please enter password', trigger: 'blur' }],
 }
 
 const handleLogin = () => {
