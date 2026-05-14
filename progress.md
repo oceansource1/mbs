@@ -1,23 +1,24 @@
 # 进度日志
 
-## 会话 2026-05-14
+## 会话 2026-05-14（第一次）
+- 分析前端代码，完成 backend/PLAN.md v1
 
-### 已完成（阶段1~7）
-- backend/PLAN.md v2 — 技术方案（含 Parking 预分配逻辑修正）
-- package.json / docker-compose.yml / .env.example / .gitignore
-- src/config, src/db/knex.js, src/db/knexfile.js
-- 5个 migrations（users / parking_slots / orders / order_status_history / dispatch_tasks）
-- seeds/demo_seed.js（8账号、30停车位、15订单、status history、8调度任务，数据间完整关联）
-- middlewares: errorHandler / currentUser / validate
-- src/app.js + src/server.js
-- routes: index / auth / users / home / orders / parking / dispatch
-- services: authService / homeService / orderService / parkingService / dispatchService
+## 会话 2026-05-14（第二次）
+- 根据小组讨论更新 PLAN.md v2（VIP角色、统一状态、Parking预分配逻辑）
+- 去掉 JWT，改为 X-User-Id Header 无签名鉴权
 
-### 待完成（阶段8）
-- npm install
-- docker-compose up -d
-- npm run db:migrate && npm run db:seed
-- 前端切换 VITE_USE_MOCK=false 联调
+## 会话 2026-05-14（第三次）
+- 实现后端全部代码（阶段1~7）
+- 创建种子数据（13用户、30停车位、15订单）
 
-### 已知问题
-- 无
+## 会话 2026-05-14（第四次，联调修复）
+- 修复登录跳转（axios 拦截器）
+- 修复 count 查询 GROUP BY 错误
+- 修复 X-User-Id Header 未发送
+- 修复 Pick Up/Retrieval 缺少车辆在场校验
+- 修复 updateStatus dispatch 同步（whereIn）
+- 修复 slot 状态变更逻辑（Parking/Pick Up Completed）
+- 修复 selected_slot 被覆写问题
+- 重写种子数据（8名员工，消除数据不一致）
+- 实现订单隔离、Pick Up 确认流程、VIP Switch 权限控制
+- 登录页去掉角色选择
