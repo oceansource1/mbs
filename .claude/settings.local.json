@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"d:\\\\BaiduNetdiskDownload\\\\留学资料\\\\课件\\\\IND5005B\\\\mbs\\\\frontend\" -Recurse -File)",
+      "Bash(Select-Object FullName)"
+    ]
+  }
+}

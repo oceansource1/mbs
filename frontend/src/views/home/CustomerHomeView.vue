@@ -37,6 +37,16 @@
             {{ home.activeOrder?.status }}
           </el-tag>
         </el-descriptions-item>
+        <el-descriptions-item label="VIP">
+          <el-tag :type="home.activeOrder?.isVip ? 'danger' : 'info'">
+            {{ home.activeOrder?.isVip ? 'VIP' : 'Normal' }}
+          </el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="Priority">
+          <el-tag :type="home.activeOrder?.priority === 'High' ? 'danger' : 'info'">
+            {{ home.activeOrder?.priority }}
+          </el-tag>
+        </el-descriptions-item>
         <el-descriptions-item label="Vehicle">
           {{ home.activeOrder?.vehicleType }}
         </el-descriptions-item>
@@ -49,6 +59,14 @@
       </el-descriptions>
 
       <div v-if="home.activeOrder" class="panel-actions">
+        <el-button
+          v-if="home.activeOrder.customerConfirmRequired"
+          type="success"
+          :loading="confirmingPickup"
+          @click="handleConfirmPickup"
+        >
+          Confirm Vehicle Received
+        </el-button>
         <el-button type="primary" plain @click="viewOrder(home.activeOrder.id)">
           View Detail
         </el-button>
@@ -63,6 +81,20 @@
       <el-table v-loading="loading" :data="home.recentOrders" style="width: 100%">
         <el-table-column prop="orderNo" label="Order No" width="180" />
         <el-table-column prop="plateNumber" label="Plate" width="140" />
+        <el-table-column prop="isVip" label="VIP" width="90">
+          <template #default="scope">
+            <el-tag :type="scope.row.isVip ? 'danger' : 'info'">
+              {{ scope.row.isVip ? 'VIP' : 'Normal' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="priority" label="Priority" width="110">
+          <template #default="scope">
+            <el-tag :type="scope.row.priority === 'High' ? 'danger' : 'info'">
+              {{ scope.row.priority }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="vehicleType" label="Vehicle" />
         <el-table-column prop="status" label="Status" width="160">
           <template #default="scope">
@@ -88,10 +120,11 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { fetchCustomerHome } from '../../api/home'
+import { confirmCustomerPickup, fetchCustomerHome } from '../../api/home'
 
 const router = useRouter()
 const loading = ref(false)
+const confirmingPickup = ref(false)
 
 const home = reactive({
   summary: [],
@@ -101,10 +134,9 @@ const home = reactive({
 
 const getStatusTagType = (status) => {
   const statusMap = {
-    'Pending Pickup': 'warning',
-    Parked: 'success',
-    'Retrieval Requested': 'danger',
-    Completed: '',
+    Waiting: 'warning',
+    'In Progress': 'primary',
+    Completed: 'success',
     Cancelled: 'info',
   }
 
@@ -131,6 +163,31 @@ const createOrder = () => {
 
 const viewOrder = (id) => {
   router.push(`/orders/${id}`)
+}
+
+const handleConfirmPickup = async () => {
+  if (!home.activeOrder?.id) return
+
+  confirmingPickup.value = true
+
+  try {
+    const result = await confirmCustomerPickup(home.activeOrder.id)
+
+    if (result) {
+      Object.assign(home.activeOrder, {
+        status: result.status,
+        customerConfirmed: result.customerConfirmed,
+        customerConfirmRequired: result.customerConfirmRequired,
+      })
+    }
+
+    ElMessage.success('Vehicle received confirmed')
+    loadHome()
+  } catch (error) {
+    ElMessage.error(error.message || 'Failed to confirm vehicle received')
+  } finally {
+    confirmingPickup.value = false
+  }
 }
 
 onMounted(() => {

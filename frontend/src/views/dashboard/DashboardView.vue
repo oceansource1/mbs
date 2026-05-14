@@ -66,6 +66,20 @@
         <el-table-column prop="orderNo" label="Order No" width="180" />
         <el-table-column prop="customerName" label="Customer" width="140" />
         <el-table-column prop="plateNumber" label="Plate Number" width="140" />
+        <el-table-column prop="isVip" label="VIP" width="90">
+          <template #default="scope">
+            <el-tag :type="scope.row.isVip ? 'danger' : 'info'">
+              {{ scope.row.isVip ? 'VIP' : 'Normal' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="priority" label="Priority" width="110">
+          <template #default="scope">
+            <el-tag :type="scope.row.priority === 'High' ? 'danger' : 'info'">
+              {{ scope.row.priority }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="vehicleType" label="Vehicle Type" width="140" />
         <el-table-column prop="status" label="Status" width="180">
           <template #default="scope">
@@ -96,10 +110,10 @@ const summary = reactive({
 
 const getStatusTagType = (status) => {
   const statusMap = {
-    'Pending Pickup': 'warning',
-    Parked: 'success',
-    'Retrieval Requested': 'danger',
-    Completed: '',
+    Waiting: 'warning',
+    'In Progress': 'primary',
+    Completed: 'success',
+    Cancelled: 'info',
   }
   return statusMap[status] || 'info'
 }

@@ -17,7 +17,7 @@ export const mockParkingSlots = [
     plateNumber: 'SBA1234X',
     orderNo: 'MBS20260320001',
     vehicleType: 'BMW 5 Series',
-    occupiedSince: '2026-03-20 09:18',
+    occupiedSince: '2026-03-20 09:25',
   },
   {
     id: 3,
