@@ -57,11 +57,12 @@
 - [x] 普通 customer 不能手动指定 VIP，vip 角色自动设为 true，仅 admin 可手动切换
 - [x] 登录页去掉角色选择下拉框（角色由账户决定）
 
-### 阶段10：部署准备（待规划）
-状态：`not_started`
-- [ ] 确认 Render 部署配置
-- [ ] 前端 VITE_API_BASE_URL 生产环境设置
-- [ ] CORS 白名单配置
+### 阶段10：部署准备
+状态：`complete`
+- [x] 生成 backend/DEPLOY.md 部署指南
+- [x] 创建 frontend/public/_redirects（解决 SPA 刷新 404）
+- [x] 确认 Build/Start Command 和环境变量清单
+- [x] 确认 CORS FRONTEND_URL 配置流程
 
 ## 遇到的错误记录
 | 错误 | 解决方案 |
