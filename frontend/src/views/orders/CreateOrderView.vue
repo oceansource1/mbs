@@ -32,14 +32,15 @@
             </el-form-item>
           </el-col>
 
-          <el-col :span="8">
+          <!-- admin 才能手动指定 VIP；vip 角色自动为 true 仅展示；customer 不显示 -->
+          <el-col v-if="authStore.userRole === 'admin'" :span="8">
             <el-form-item label="VIP Order">
-              <el-switch
-                v-model="form.isVip"
-                :disabled="authStore.userRole === 'vip'"
-                active-text="Yes"
-                inactive-text="No"
-              />
+              <el-switch v-model="form.isVip" active-text="Yes" inactive-text="No" />
+            </el-form-item>
+          </el-col>
+          <el-col v-else-if="authStore.userRole === 'vip'" :span="8">
+            <el-form-item label="VIP Order">
+              <el-tag type="danger">VIP</el-tag>
             </el-form-item>
           </el-col>
         </el-row>

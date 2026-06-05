@@ -5,8 +5,16 @@ const http = axios.create({
   timeout: 10000,
 })
 
+http.interceptors.request.use((config) => {
+  const userInfo = JSON.parse(localStorage.getItem('userInfo') || 'null')
+  if (userInfo?.id) {
+    config.headers['X-User-Id'] = userInfo.id
+  }
+  return config
+})
+
 http.interceptors.response.use(
-  (response) => response.data,
+  (response) => response.data?.data,
   (error) => {
     const message =
       error.response?.data?.message ||
